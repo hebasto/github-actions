@@ -10,8 +10,8 @@ export CI_IMAGE_NAME_TAG="mirror.gcr.io/ubuntu:26.04"  # To build codegen, CMake
 export IWYU_LLVM_V="24"
 export APT_LLVM_V="${IWYU_LLVM_V}"
 export APT_LLVM_SNAPSHOT=true
-# Upstream IWYU commit: "Treat the body of an in-class friend function as a method body".
-export IWYU_COMMIT="6447692226d6e826f77f9d8a05da490d78f8e977"
+# Upstream IWYU commit: "Move IgnoreParenImpCasts calls into GetTypeOf".
+export IWYU_COMMIT="c2da44796fbee11919d0896ea4caa13a516ef6cd"
 export PACKAGES="clang-${IWYU_LLVM_V} clang-format-${IWYU_LLVM_V} libclang-${IWYU_LLVM_V}-dev llvm-${IWYU_LLVM_V}-dev libmlir-${IWYU_LLVM_V}-dev jq libboost-dev libzmq3-dev systemtap-sdt-dev qt6-base-dev qt6-tools-dev qt6-l10n-tools libqrencode-dev libsqlite3-dev libcapnp-dev capnproto"
 export NO_DEPENDS=1
 export RUN_UNIT_TESTS=false
