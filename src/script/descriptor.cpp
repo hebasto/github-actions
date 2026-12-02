@@ -33,8 +33,9 @@
 #include <util/vector.h>
 
 #include <algorithm>
-#include <compare>
 #include <array>
+#include <compare>
+#include <functional> // Added by IWYU 89f5898 ("Fix finding template spec type behind ptr alias")
 #include <iterator>
 #include <map>
 #include <memory>
