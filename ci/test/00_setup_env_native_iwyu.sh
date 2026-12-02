@@ -10,8 +10,8 @@ export CI_IMAGE_NAME_TAG="mirror.gcr.io/ubuntu:26.04"  # To build codegen, CMake
 export IWYU_LLVM_V="24"
 export APT_LLVM_V="${IWYU_LLVM_V}"
 export APT_LLVM_SNAPSHOT=true
-# Upstream IWYU commit: "Remove a couple of no_include pragmas".
-export IWYU_COMMIT="4aed52fe974b8ebb0b987f8e4c37c1d09d8b6474"
+# Upstream IWYU commit: "fix_includes.py: add --sort_nocase sorting flag".
+export IWYU_COMMIT="c3c4ba530b739dd58ee285303b97716d9c703269"
 export PACKAGES="clang-${IWYU_LLVM_V} clang-format-${IWYU_LLVM_V} libclang-${IWYU_LLVM_V}-dev llvm-${IWYU_LLVM_V}-dev libmlir-${IWYU_LLVM_V}-dev jq libboost-dev libzmq3-dev systemtap-sdt-dev qt6-base-dev qt6-tools-dev qt6-l10n-tools libqrencode-dev libsqlite3-dev libcapnp-dev capnproto"
 export NO_DEPENDS=1
 export RUN_UNIT_TESTS=false
