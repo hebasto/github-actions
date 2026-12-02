@@ -10,8 +10,8 @@ export CI_IMAGE_NAME_TAG="mirror.gcr.io/ubuntu:26.04"  # To build codegen, CMake
 export IWYU_LLVM_V="24"
 export APT_LLVM_V="${IWYU_LLVM_V}"
 export APT_LLVM_SNAPSHOT=true
-# Upstream IWYU commit: "[ci] Add MLIR dependency for LLVM 24".
-export IWYU_COMMIT="1c9ab4c67cf574d3152e16d4b2e4aa788b80eaab"
+# Upstream IWYU commit: "[doc] Use named links in CONTRIBUTING.md".
+export IWYU_COMMIT="f090ee667f7e15ddf0da586fed7e38302f1f3302"
 export PACKAGES="clang-${IWYU_LLVM_V} clang-format-${IWYU_LLVM_V} libclang-${IWYU_LLVM_V}-dev llvm-${IWYU_LLVM_V}-dev libmlir-${IWYU_LLVM_V}-dev jq libboost-dev libzmq3-dev systemtap-sdt-dev qt6-base-dev qt6-tools-dev qt6-l10n-tools libqrencode-dev libsqlite3-dev libcapnp-dev capnproto"
 export NO_DEPENDS=1
 export RUN_UNIT_TESTS=false
