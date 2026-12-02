@@ -10,8 +10,8 @@ export CI_IMAGE_NAME_TAG="mirror.gcr.io/ubuntu:26.04"  # To build codegen, CMake
 export IWYU_LLVM_V="24"
 export APT_LLVM_V="${IWYU_LLVM_V}"
 export APT_LLVM_SNAPSHOT=true
-# Upstream IWYU commit: "Fix finding includes embedded in requirements".
-export IWYU_COMMIT="a61743c322ba62f9f22319758184327bb46dde12"
+# Upstream IWYU commit: "Add test on segfault on requires-expression".
+export IWYU_COMMIT="fc14c5eb58ba4569f6512b6f590d72e263176421"
 export PACKAGES="clang-${IWYU_LLVM_V} clang-format-${IWYU_LLVM_V} libclang-${IWYU_LLVM_V}-dev llvm-${IWYU_LLVM_V}-dev libmlir-${IWYU_LLVM_V}-dev jq libboost-dev libzmq3-dev systemtap-sdt-dev qt6-base-dev qt6-tools-dev qt6-l10n-tools libqrencode-dev libsqlite3-dev libcapnp-dev capnproto"
 export NO_DEPENDS=1
 export RUN_UNIT_TESTS=false
