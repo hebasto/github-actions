@@ -12,7 +12,8 @@
 #include <filesystem> // IWYU pragma: export
 #include <functional>
 #include <iomanip>
-#include <ios>
+// #include <ios> // Removed by IWYU 3b6e6b6 ("Remove include mapping for <iosfwd>")
+#include <iosfwd> // Added by IWYU 3b6e6b6 ("Remove include mapping for <iosfwd>")
 #include <string>
 #include <string_view>
 #include <type_traits>

@@ -10,6 +10,8 @@
 #include <sync.h>
 #include <uint256.h>
 
+#include <ostream> // Added by IWYU 3b6e6b6 ("Remove include mapping for <iosfwd>")
+
 class CBlock;
 
 using kernel::ChainstateRole;

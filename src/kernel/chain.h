@@ -8,7 +8,8 @@
 #include <attributes.h>
 
 #include <cstdint>
-#include <iostream>
+// #include <iostream> // Removed by IWYU 3b6e6b6 ("Remove include mapping for <iosfwd>")
+#include <iosfwd> // Added by IWYU 3b6e6b6 ("Remove include mapping for <iosfwd>")
 
 class CBlock;
 class CBlockIndex;
@@ -35,6 +36,7 @@ struct BlockInfo {
 
 namespace kernel {
 struct ChainstateRole;
+
 //! Return data from block index.
 interfaces::BlockInfo MakeBlockInfo(const CBlockIndex* block_index, const CBlock* data = nullptr);
 std::ostream& operator<<(std::ostream& os, const ChainstateRole& role);
