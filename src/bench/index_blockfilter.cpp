@@ -23,7 +23,7 @@
 #include <util/time.h>
 #include <validation.h>
 
-#include <array>
+// #include <array> // Removed by IWYU d28216d ("Consider deduced function return type as provided")
 #include <memory>
 #include <span>
 #include <vector>
