@@ -8,7 +8,7 @@
 #include <hash.h>
 #include <tinyformat.h>
 
-#include <memory>
+// #include <memory> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <sstream>
 
 uint256 CBlockHeader::GetHash() const

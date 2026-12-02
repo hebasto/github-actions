@@ -9,7 +9,7 @@
 #include <consensus/validation.h>
 #include <primitives/transaction.h>
 #include <script/script.h>
-#include <serialize.h>
+// #include <serialize.h> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 
 #include <set>
 #include <string>

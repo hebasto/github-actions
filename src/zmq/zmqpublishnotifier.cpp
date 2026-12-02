@@ -9,7 +9,7 @@
 #include <netaddress.h>
 #include <netbase.h>
 #include <primitives/transaction.h>
-#include <serialize.h>
+// #include <serialize.h> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <streams.h>
 #include <uint256.h>
 #include <util/check.h>

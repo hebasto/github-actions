@@ -46,7 +46,7 @@
 #include <script/descriptor.h>
 #include <script/script.h>
 #include <script/signingprovider.h>
-#include <serialize.h>
+// #include <serialize.h> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <streams.h>
 #include <sync.h>
 #include <tinyformat.h>

@@ -39,7 +39,7 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <functional>
+// #include <functional> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 // #include <span> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <stdexcept>
 #include <string>

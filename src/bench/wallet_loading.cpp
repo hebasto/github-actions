@@ -7,7 +7,7 @@
 #include <consensus/amount.h>
 #include <outputtype.h>
 #include <primitives/transaction.h>
-#include <script/script.h>
+// #include <script/script.h> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <test/util/setup_common.h>
 #include <util/check.h>
 #include <util/translation.h>

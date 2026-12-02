@@ -10,7 +10,7 @@
 #include <util/check.h>
 
 #include <cstdint>
-#include <memory>
+// #include <memory> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <string>
 #include <string_view>
 #include <utility>

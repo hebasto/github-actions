@@ -10,7 +10,7 @@
 #include <primitives/transaction.h>
 #include <util/hasher.h>
 
-#include <memory>
+// #include <memory> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <utility>
 
 // It's almost certainly a logic bug if we don't clear out queuedTx before

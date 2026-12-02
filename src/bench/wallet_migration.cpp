@@ -17,7 +17,7 @@
 #include <uint256.h>
 #include <util/check.h>
 #include <util/result.h>
-#include <wallet/db.h>
+// #include <wallet/db.h> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <wallet/migration.h>
 #include <wallet/scriptpubkeyman.h>
 #include <wallet/test/util.h>

@@ -89,7 +89,7 @@
 #include <map>
 #include <memory>
 #include <optional>
-#include <ratio>
+// #include <ratio> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <set>
 #include <span>
 #include <stdexcept>

@@ -12,7 +12,7 @@
 #include <key.h>
 #include <musig.h>
 #include <policy/policy.h>
-#include <prevector.h>
+// #include <prevector.h> // Removed by IWYU 75ae262 ("Collect types provided by template fn arg exprs")
 #include <primitives/transaction.h>
 #include <script/keyorigin.h>
 #include <script/miniscript.h>
