@@ -50,7 +50,7 @@
 #endif
 
 #include <atomic>
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstdint>
 #include <map>
 #include <memory>

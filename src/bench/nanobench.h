@@ -1377,7 +1377,7 @@ void doNotOptimizeAway(T const& val) {
 
 #    include <algorithm> // sort, reverse
 #    include <cmath>
-#    include <compare>
+// #    include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #    include <cstdlib>   // getenv
 #    include <fstream>   // ifstream to parse proc files
 #    include <functional>

@@ -12,7 +12,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <optional>
 #include <string>
 #include <string_view>

@@ -16,7 +16,7 @@
 #include <util/string.h>
 
 #include <cassert>
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <limits>
 #include <memory>
 #include <span>

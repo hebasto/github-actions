@@ -15,7 +15,7 @@
 #include <sync.h>
 #include <uint256.h>
 
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstdint>
 #include <functional>
 #include <map>

@@ -33,7 +33,7 @@
 #include <util/log.h>
 #include <util/obfuscation.h>
 #include <util/overflow.h>
-#include <util/result.h>
+// #include <util/result.h> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <util/signalinterrupt.h>
 #include <util/strencodings.h>
 #include <util/syserror.h>
@@ -42,7 +42,7 @@
 #include <validation.h>
 
 #include <cerrno>
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstddef>
 #include <cstdio>
 #include <exception>

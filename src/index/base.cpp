@@ -30,7 +30,7 @@
 #include <validation.h>
 #include <validationinterface.h>
 
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstdint>
 #include <functional>
 #include <memory>

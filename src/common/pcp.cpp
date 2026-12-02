@@ -18,7 +18,7 @@
 #include <util/time.h>
 
 #include <algorithm>
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstring>
 #include <functional>
 #include <map>

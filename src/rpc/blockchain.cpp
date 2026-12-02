@@ -80,7 +80,7 @@
 #include <array>
 #include <atomic>
 #include <cerrno>
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>

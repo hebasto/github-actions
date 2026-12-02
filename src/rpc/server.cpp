@@ -35,7 +35,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
-#include <variant>
+// #include <variant> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <vector>
 
 using util::SplitString;

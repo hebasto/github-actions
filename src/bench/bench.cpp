@@ -9,7 +9,7 @@
 #include <util/fs.h>
 #include <util/time.h>
 
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <fstream>
 #include <functional>
 #include <iostream>

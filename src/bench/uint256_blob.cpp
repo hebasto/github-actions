@@ -6,7 +6,7 @@
 #include <random.h>
 #include <uint256.h>
 
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstddef>
 #include <utility>
 #include <vector>

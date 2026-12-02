@@ -20,7 +20,7 @@
 #include <streams.h>
 #include <tinyformat.h>
 #include <uint256.h>
-#include <util/fs.h>
+// #include <util/fs.h> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <validation.h>
 
 #include <cstddef>

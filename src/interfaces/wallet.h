@@ -19,7 +19,7 @@
 #include <util/ui_change_type.h>
 #include <wallet/types.h>
 
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstddef>
 #include <cstdint>
 #include <functional>

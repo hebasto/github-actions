@@ -8,7 +8,7 @@
 #include <attributes.h>
 #include <uint256.h>
 
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstddef>
 #include <optional>
 #include <string>

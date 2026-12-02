@@ -34,7 +34,7 @@
 
 #include <algorithm>
 #include <array>
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <functional> // Added by IWYU 89f5898 ("Fix finding template spec type behind ptr alias")
 #include <iterator>
 #include <map>

@@ -28,7 +28,7 @@
 #include <util/log.h>
 #include <validation.h>
 
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <limits>
 #include <string>
 #include <utility>

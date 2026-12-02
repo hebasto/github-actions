@@ -18,7 +18,7 @@
 
 #include <algorithm>
 #include <cassert>
-#include <compare>
+// #include <compare> // Removed by IWYU 068d93e ("Handle functions from class nonmember interfaces")
 #include <cstring>
 #include <limits>
 #include <stdexcept>
