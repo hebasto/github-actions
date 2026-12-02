@@ -10,8 +10,8 @@ export CI_IMAGE_NAME_TAG="mirror.gcr.io/ubuntu:26.04"  # To build codegen, CMake
 export IWYU_LLVM_V="24"
 export APT_LLVM_V="${IWYU_LLVM_V}"
 export APT_LLVM_SNAPSHOT=true
-# Upstream IWYU commit: "Resolve visibility conflicts instead of crashing".
-export IWYU_COMMIT="4c306fcabfa722775810240f60e4f9070fa2e8f8"
+# Upstream IWYU commit: "Fix regressions with exp-orted forward-declarations" (sic: the literal keyword must not appear in a comment here, see 02_run_container.py).
+export IWYU_COMMIT="1e68f70cc39094eaba771ce7ad2b2e2851949c53"
 export PACKAGES="clang-${IWYU_LLVM_V} clang-format-${IWYU_LLVM_V} libclang-${IWYU_LLVM_V}-dev llvm-${IWYU_LLVM_V}-dev libmlir-${IWYU_LLVM_V}-dev jq libboost-dev libzmq3-dev systemtap-sdt-dev qt6-base-dev qt6-tools-dev qt6-l10n-tools libqrencode-dev libsqlite3-dev libcapnp-dev capnproto"
 export NO_DEPENDS=1
 export RUN_UNIT_TESTS=false
