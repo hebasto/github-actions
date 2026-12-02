@@ -3,12 +3,11 @@ See: https://en.cppreference.com/w/cpp/preprocessor/include.html.
 
 --- a/iwyu_path_util.cc
 +++ b/iwyu_path_util.cc
-@@ -222,7 +222,7 @@ bool IsQuotedInclude(StringRef s) {
+@@ -222,6 +222,7 @@ bool IsQuotedInclude(StringRef s) {
  }
  
- string AddQuotes(string include_name, bool angled) {
--  if (angled) {
-+  if (true) {
-       return "<" + include_name + ">";
-   }
-   return "\"" + include_name + "\"";
+ string AddQuotes(StringRef include_name, bool angled) {
++  angled = true;
+   string res;
+   res.reserve(include_name.size() + 2);
+   res.push_back(angled ? '<' : '"');
