@@ -13,7 +13,7 @@
 #include <cstdlib>
 #include <exception>
 #include <iostream>
-#include <optional>
+// #include <optional> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <sstream>
 #include <string>
 #include <vector>

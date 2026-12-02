@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
+// #include <memory> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <utility>
 #include <vector>
 

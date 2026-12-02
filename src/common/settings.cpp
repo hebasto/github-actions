@@ -14,7 +14,7 @@
 #include <iterator>
 #include <map>
 #include <string>
-#include <utility>
+// #include <utility> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <vector>
 
 namespace common {

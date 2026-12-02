@@ -16,7 +16,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <optional>
+// #include <optional> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <vector>
 
 class CCoinsViewCache;

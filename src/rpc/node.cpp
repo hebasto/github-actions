@@ -35,7 +35,7 @@
 #include <cstdlib>
 #include <limits>
 #include <memory>
-#include <optional>
+// #include <optional> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <stdexcept>
 #include <string>
 #include <utility>

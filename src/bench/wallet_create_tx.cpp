@@ -21,7 +21,7 @@
 #include <test/util/time.h>
 #include <uint256.h>
 #include <util/check.h>
-#include <util/result.h>
+// #include <util/result.h> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <validation.h>
 #include <versionbits.h>
 #include <wallet/coincontrol.h>

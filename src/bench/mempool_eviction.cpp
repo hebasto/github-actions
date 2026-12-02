@@ -15,7 +15,7 @@
 #include <util/check.h>
 
 #include <cstdint>
-#include <memory>
+// #include <memory> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <vector>
 
 

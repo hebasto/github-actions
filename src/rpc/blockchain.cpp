@@ -71,7 +71,7 @@
 #include <util/string.h>
 #include <util/syserror.h>
 #include <util/time.h>
-#include <util/translation.h>
+// #include <util/translation.h> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <validation.h>
 #include <validationinterface.h>
 #include <versionbits.h>

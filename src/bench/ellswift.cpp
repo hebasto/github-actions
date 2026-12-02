@@ -4,14 +4,14 @@
 
 #include <bench/bench.h>
 #include <key.h>
-#include <pubkey.h>
+// #include <pubkey.h> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <random.h>
 #include <span.h>
 #include <uint256.h>
 #include <util/check.h>
 
 #include <algorithm>
-#include <span>
+// #include <span> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 
 static void EllSwiftCreate(benchmark::Bench& bench)
 {

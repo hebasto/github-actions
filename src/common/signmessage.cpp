@@ -14,7 +14,7 @@
 #include <util/check.h>
 #include <util/strencodings.h>
 
-#include <optional>
+// #include <optional> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <span>
 #include <string>
 #include <variant>

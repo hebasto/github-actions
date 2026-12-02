@@ -33,14 +33,14 @@
 #include <util/log.h>
 #include <util/result.h>
 #include <util/time.h>
-#include <util/translation.h>
+// #include <util/translation.h> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <validation.h>
 #include <versionbits.h>
 
 #include <algorithm>
 #include <cstddef>
 #include <functional>
-#include <span>
+// #include <span> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <stdexcept>
 #include <string>
 #include <utility>

@@ -5,7 +5,7 @@
 #include <bench/bench.h>
 #include <coins.h>
 #include <consensus/amount.h>
-#include <consensus/validation.h>
+// #include <consensus/validation.h> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <key.h>
 #include <policy/policy.h>
 #include <primitives/transaction.h>

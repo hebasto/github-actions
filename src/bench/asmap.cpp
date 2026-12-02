@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
-#include <optional>
+// #include <optional> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <span>
 #include <string>
 #include <vector>

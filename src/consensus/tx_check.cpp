@@ -13,7 +13,7 @@
 
 #include <set>
 #include <string>
-#include <utility>
+// #include <utility> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <vector>
 
 bool CheckTransaction(const CTransaction& tx, TxValidationState& state)

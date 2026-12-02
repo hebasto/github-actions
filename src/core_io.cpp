@@ -37,7 +37,7 @@
 #include <exception>
 #include <functional>
 #include <map>
-#include <memory>
+// #include <memory> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <optional>
 #include <span>
 #include <stdexcept>

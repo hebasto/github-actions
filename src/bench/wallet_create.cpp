@@ -5,7 +5,7 @@
 #include <bench/bench.h>
 #include <random.h>
 #include <test/util/setup_common.h>
-#include <uint256.h>
+// #include <uint256.h> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <util/check.h>
 #include <util/fs.h>
 #include <util/translation.h>

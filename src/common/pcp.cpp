@@ -25,7 +25,7 @@
 #include <memory>
 #include <optional>
 #include <span>
-#include <utility>
+// #include <utility> // Removed by IWYU 66438cb ("Detect types provided by expressions")
 #include <vector>
 
 namespace {
