@@ -10,8 +10,8 @@ export CI_IMAGE_NAME_TAG="mirror.gcr.io/ubuntu:26.04"  # To build codegen, CMake
 export IWYU_LLVM_V="24"
 export APT_LLVM_V="${IWYU_LLVM_V}"
 export APT_LLVM_SNAPSHOT=true
-# Upstream IWYU commit: "[doc] Refresh the file list in CONTRIBUTING.md".
-export IWYU_COMMIT="1e905ad23fdb7dc26dd9e0ae60b8ff9e6b43add9"
+# Upstream IWYU commit: "[doc] Add contribution guideline for AI-assisted patches".
+export IWYU_COMMIT="44e4f53494981d2c7307c8c68888ed84b1df3f66"
 export PACKAGES="clang-${IWYU_LLVM_V} clang-format-${IWYU_LLVM_V} libclang-${IWYU_LLVM_V}-dev llvm-${IWYU_LLVM_V}-dev libmlir-${IWYU_LLVM_V}-dev jq libboost-dev libzmq3-dev systemtap-sdt-dev qt6-base-dev qt6-tools-dev qt6-l10n-tools libqrencode-dev libsqlite3-dev libcapnp-dev capnproto"
 export NO_DEPENDS=1
 export RUN_UNIT_TESTS=false
