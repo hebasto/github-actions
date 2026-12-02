@@ -33,7 +33,13 @@ if [ -n "${APT_LLVM_V}" ]; then
   (
     # shellcheck disable=SC2034
     source /etc/os-release
-    echo "deb http://apt.llvm.org/${VERSION_CODENAME}/ llvm-toolchain-${VERSION_CODENAME}-${APT_LLVM_V} main" > "/etc/apt/sources.list.d/llvm-toolchain-${VERSION_CODENAME}-${APT_LLVM_V}.list"
+    # The development snapshot is published in a suite without a version suffix.
+    if [[ "${APT_LLVM_SNAPSHOT}" == true ]]; then
+      APT_LLVM_SUITE="llvm-toolchain-${VERSION_CODENAME}"
+    else
+      APT_LLVM_SUITE="llvm-toolchain-${VERSION_CODENAME}-${APT_LLVM_V}"
+    fi
+    echo "deb http://apt.llvm.org/${VERSION_CODENAME}/ ${APT_LLVM_SUITE} main" > "/etc/apt/sources.list.d/${APT_LLVM_SUITE}.list"
   )
 fi
 
@@ -102,8 +108,24 @@ if [[ ${BARE_METAL_RISCV} == "true" ]]; then
 fi
 
 if [[ "${RUN_IWYU}" == true ]]; then
-  ${CI_RETRY_EXE} git clone --depth=1 https://github.com/include-what-you-use/include-what-you-use -b clang_"${IWYU_LLVM_V}" /include-what-you-use
+  # Snapshot packages may ship CMake export files that reference binaries
+  # from packages that are not installed. Disable the import checks, as
+  # IWYU's own iwyu-fixup-llvm-target-checks.bash does.
+  sed -i -e '/^list(APPEND _cmake_import_check_files_for_/ s|^|#|' \
+    /usr/lib/llvm-"${IWYU_LLVM_V}"/lib/cmake/llvm/LLVMExports-*.cmake \
+    /usr/lib/llvm-"${IWYU_LLVM_V}"/lib/cmake/clang/ClangTargets-*.cmake \
+    /usr/lib/llvm-"${IWYU_LLVM_V}"/lib/cmake/mlir/MLIRTargets-*.cmake
+  mkdir /include-what-you-use
   pushd /include-what-you-use
+  git init
+  ${CI_RETRY_EXE} git fetch --depth=1 https://github.com/include-what-you-use/include-what-you-use "${IWYU_COMMIT}"
+  git checkout FETCH_HEAD
+  # Upstream IWYU commits that are not yet included in IWYU_COMMIT.
+  for iwyu_backport in "${BASE_ROOT_DIR}"/ci/test/01_iwyu_backport_*.patch; do
+    if [ -e "${iwyu_backport}" ]; then
+      patch -p1 < "${iwyu_backport}"
+    fi
+  done
   patch -p1 < "${BASE_ROOT_DIR}/ci/test/01_iwyu.patch"
   popd
   cmake -B /iwyu-build/ -G 'Unix Makefiles' -DCMAKE_PREFIX_PATH=/usr/lib/llvm-"${IWYU_LLVM_V}" -S /include-what-you-use

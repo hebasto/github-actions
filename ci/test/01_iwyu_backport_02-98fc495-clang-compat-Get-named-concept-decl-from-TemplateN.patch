@@ -1,0 +1,28 @@
+From 98fc49542fe0980a518048ccfbb737db1cf23e1a
+From: Eric Chamberland <ericc@giref.ulaval.ca>
+Date: Sun Sep 6 13:19:38 2026 -0400
+Subject: [clang compat] Get named concept decl from TemplateName
+
+ConceptReference::getNamedConcept now returns a TemplateName, which need not
+name a decl, so report a use only when it does.
+
+This is necessary following the changes in
+https://github.com/llvm/llvm-project/commit/1f428dc5f703fe665f66b227de99ddf142e7a72f.
+
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+---
+diff --git a/iwyu.cc b/iwyu.cc
+index d72f008..98de2e1 100644
+--- a/iwyu.cc
++++ b/iwyu.cc
+@@ -5540,7 +5540,9 @@ class IwyuAstConsumer
+   bool VisitConceptReference(ConceptReference* concept_ref) {
+     if (CanIgnoreCurrentASTNode())
+       return true;
+-    ReportDeclUse(CurrentLoc(), concept_ref->getNamedConcept());
++    if (const TemplateDecl* concept_decl =
++            concept_ref->getNamedConcept().getAsTemplateDecl())
++      ReportDeclUse(CurrentLoc(), concept_decl);
+     // TODO(bolshakov): analyze type parameter usage.
+     return Base::VisitConceptReference(concept_ref);
+   }
