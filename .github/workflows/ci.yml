@@ -82,3 +82,11 @@ jobs:
         run: |
           cmake --version
           cmake -S secp256k1-example -B build --debug-find-pkg=libsecp256k1
+
+      - name: Build the example
+        run: |
+          cmake --build build --verbose
+          otool -L build/example
+
+      - name: Run the example
+        run: ./build/example

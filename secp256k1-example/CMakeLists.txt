@@ -50,3 +50,6 @@ message(STATUS "Imported targets: ${imported_targets}")
 foreach(target IN LISTS imported_targets)
   print_target_properties(${target})
 endforeach()
+
+add_executable(example src/ecdsa.c)
+target_link_libraries(example PRIVATE libsecp256k1::secp256k1)
