@@ -90,3 +90,37 @@ jobs:
 
       - name: Run the example
         run: ./build/example
+
+  # Surveys whether the install names recorded in the CMake package files of
+  # Homebrew-provided libraries match the actual install names of the dylibs.
+  macos-cmake-install-names:
+    runs-on: xcode-27
+    steps:
+      - name: Install a sample of CMake-based libraries
+        run: brew install abseil brotli capnp fmt spdlog zstd
+
+      - name: Compare exported and actual install names
+        run: |
+          prefix="$(brew --prefix)"
+          find -L "$prefix/lib/cmake" -name '*.cmake' -exec grep -l 'IMPORTED_SONAME_' {} + | sort -u |
+          while read -r file; do
+            formula="$(realpath "$file" | sed -E "s|^$prefix/Cellar/([^/]+)/.*|\1|")"
+            awk -v formula="$formula" -v prefix="$prefix" '
+              /IMPORTED_LOCATION_[A-Z]+ "/ { loc = $2 }
+              /IMPORTED_SONAME_[A-Z]+ "/ {
+                soname = $2
+                gsub(/"/, "", loc); gsub(/"/, "", soname)
+                sub(/\$\{_IMPORT_PREFIX\}/, prefix, loc)
+                print formula, loc, soname
+              }
+            ' "$file"
+          done |
+          while read -r formula location exported; do
+            actual="$(otool -D "$location" 2>/dev/null | tail -n 1)"
+            if [ "$exported" = "$actual" ]; then verdict=MATCH; else verdict=MISMATCH; fi
+            echo "$verdict $formula exported=$exported actual=$actual"
+          done | tee "$RUNNER_TEMP/survey.txt"
+          echo "--- Summary (dylibs):"
+          cut -d ' ' -f 1 "$RUNNER_TEMP/survey.txt" | sort | uniq -c
+          echo "--- Summary (formulae):"
+          cut -d ' ' -f 1,2 "$RUNNER_TEMP/survey.txt" | sort -u | cut -d ' ' -f 1 | sort | uniq -c
