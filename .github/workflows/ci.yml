@@ -30,7 +30,7 @@ jobs:
           ref: *CHECKOUT_REF_TMPL
 
   macos-secp256k1:
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Prepare snapshot script
         run: |
