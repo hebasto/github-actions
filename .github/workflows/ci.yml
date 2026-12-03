@@ -101,3 +101,38 @@ jobs:
 
       - name: Run the example
         run: ./build/example
+
+  debian-secp256k1:
+    runs-on: ubuntu-latest
+    container: debian:sid
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      # A sample of other libraries whose upstream build system is CMake.
+      OTHER_DEV_PACKAGES: >-
+        libcapnp-dev libdouble-conversion-dev libevent-dev libfmt-dev
+        libleveldb-dev libuv1-dev libzstd-dev
+    steps:
+      - name: Install packages
+        run: |
+          apt-get update
+          apt-get install --no-install-recommends -y cmake gcc libc6-dev make libsecp256k1-dev $OTHER_DEV_PACKAGES
+
+      - name: Show libraries and CMake package files provided by -dev packages
+        run: |
+          for package in libsecp256k1-dev $OTHER_DEV_PACKAGES; do
+            echo "::group::$package $(dpkg-query -W -f '${Version}' $package)"
+            dpkg -L $package | grep -E '\.(a|so|pc)$|/cmake/.*\.cmake$' | sort || true
+            echo "--- Imported targets:"
+            dpkg -L $package | grep -E '/cmake/.*\.cmake$' |
+              xargs -r grep -hE '^ *add_library\(.* IMPORTED|IMPORTED_LOCATION' | sort -u || true
+            echo "::endgroup::"
+          done
+
+      - uses: actions/checkout@v5
+        with:
+          ref: *CHECKOUT_REF_TMPL
+
+      - name: Discover the package with CMake
+        run: |
+          cmake --version
+          cmake -S secp256k1-example -B build || echo "CMake configuration failed."
