@@ -32,24 +32,44 @@ jobs:
   macos-secp256k1:
     runs-on: macos-latest
     steps:
-      - name: Install secp256k1
-        run: brew install secp256k1
-
-      - name: Print package details
+      - name: Prepare snapshot script
         run: |
-          brew --version
+          cat > "$RUNNER_TEMP/snapshot.sh" <<'EOF'
+          # Usage: snapshot.sh <name>
+          # Records the properties of the installed secp256k1 package.
+          set -e
+          out="$RUNNER_TEMP/$1"
+          mkdir -p "$out"
+          cd -P "$(brew --prefix secp256k1)"
+          find . -mindepth 1 | sort > "$out/files.txt"
+          cp .brew/secp256k1.rb "$out/formula.rb"
+          cp lib/pkgconfig/libsecp256k1.pc "$out/libsecp256k1.pc"
+          jq '{poured_from_bottle, built_as_bottle}' INSTALL_RECEIPT.json > "$out/receipt.json"
+          nm -gU lib/libsecp256k1.dylib | awk '{print $NF}' | sort > "$out/exported_symbols.txt"
+          otool -L lib/libsecp256k1.dylib | tail -n +2 > "$out/linkage.txt"
           brew info secp256k1
-          echo "--- Install receipt:"
-          jq '{poured_from_bottle, built_as_bottle, time, source}' "$(brew --prefix secp256k1)/INSTALL_RECEIPT.json"
-          echo "--- Installed files:"
-          brew list --verbose secp256k1
+          EOF
+
+      - name: Install the bottle
+        run: |
+          brew update
+          brew install secp256k1
+          bash "$RUNNER_TEMP/snapshot.sh" bottle
+
+      # The bottle might predate the current formula, e.g., when a formula
+      # change has been merged without publishing new bottles. Building from
+      # source always uses the current formula.
+      - name: Install the latest package from source
+        run: |
+          brew uninstall secp256k1
+          brew install --build-from-source secp256k1
+          bash "$RUNNER_TEMP/snapshot.sh" source
+
+      - name: Spot the difference
+        working-directory: ${{ runner.temp }}
+        run: diff -ru bottle source || true
 
       # Homebrew/homebrew-core#329268 switched the formula from Autotools to
       # CMake. Only the CMake build installs a CMake package configuration.
-      - name: Detect build system
-        run: |
-          if [ -d "$(brew --prefix secp256k1)/lib/cmake" ]; then
-            echo "CMake build: post-#329268."
-          else
-            echo "Autotools build: pre-#329268."
-          fi
+      - name: Ensure the latest package is installed
+        run: test -d "$(brew --prefix secp256k1)/lib/cmake"
