@@ -29,3 +29,27 @@ jobs:
         with:
           ref: *CHECKOUT_REF_TMPL
 
+  macos-secp256k1:
+    runs-on: macos-latest
+    steps:
+      - name: Install secp256k1
+        run: brew install secp256k1
+
+      - name: Print package details
+        run: |
+          brew --version
+          brew info secp256k1
+          echo "--- Install receipt:"
+          jq '{poured_from_bottle, built_as_bottle, time, source}' "$(brew --prefix secp256k1)/INSTALL_RECEIPT.json"
+          echo "--- Installed files:"
+          brew list --verbose secp256k1
+
+      # Homebrew/homebrew-core#329268 switched the formula from Autotools to
+      # CMake. Only the CMake build installs a CMake package configuration.
+      - name: Detect build system
+        run: |
+          if [ -d "$(brew --prefix secp256k1)/lib/cmake" ]; then
+            echo "CMake build: post-#329268."
+          else
+            echo "Autotools build: pre-#329268."
+          fi
