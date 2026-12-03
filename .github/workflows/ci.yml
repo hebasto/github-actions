@@ -78,6 +78,17 @@ jobs:
         with:
           ref: *CHECKOUT_REF_TMPL
 
+      # The formula installs both the shared and the static library.
+      - name: Show the installed libraries and the CMake package files
+        run: |
+          cd "$(brew --prefix secp256k1)/lib"
+          ls -l
+          for file in cmake/libsecp256k1/*.cmake; do
+            echo "::group::$file"
+            cat "$file"
+            echo "::endgroup::"
+          done
+
       - name: Discover the package with CMake
         run: |
           cmake --version
