@@ -73,3 +73,12 @@ jobs:
       # CMake. Only the CMake build installs a CMake package configuration.
       - name: Ensure the latest package is installed
         run: test -d "$(brew --prefix secp256k1)/lib/cmake"
+
+      - uses: actions/checkout@v5
+        with:
+          ref: *CHECKOUT_REF_TMPL
+
+      - name: Discover the package with CMake
+        run: |
+          cmake --version
+          cmake -S secp256k1-example -B build --debug-find-pkg=libsecp256k1
