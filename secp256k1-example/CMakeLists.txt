@@ -2,6 +2,14 @@ cmake_minimum_required(VERSION 3.21)
 
 project(secp256k1-package-integration-example LANGUAGES C)
 
+option(SECP256K1_EXAMPLE_STATIC "Link the example against the static libsecp256k1 library." OFF)
+if(SECP256K1_EXAMPLE_STATIC)
+  # Must be set after the project() command, which initializes this
+  # variable, shadowing any value provided on the command line.
+  set(CMAKE_FIND_LIBRARY_SUFFIXES "${CMAKE_STATIC_LIBRARY_SUFFIX}")
+endif()
+message(STATUS "CMAKE_FIND_LIBRARY_SUFFIXES: ${CMAKE_FIND_LIBRARY_SUFFIXES}")
+
 find_package(libsecp256k1 REQUIRED CONFIG)
 
 message(STATUS "libsecp256k1_VERSION: ${libsecp256k1_VERSION}")
@@ -19,6 +27,9 @@ function(print_target_properties target)
   string(REPLACE "<LANG>" "C" known_properties "${known_properties}")
 
   get_target_property(configs ${target} IMPORTED_CONFIGURATIONS)
+  if(NOT configs)
+    set(configs "")
+  endif()
   set(properties "")
   foreach(property IN LISTS known_properties)
     if(property MATCHES "<CONFIG>")
@@ -51,5 +62,27 @@ foreach(target IN LISTS imported_targets)
   print_target_properties(${target})
 endforeach()
 
+if(SECP256K1_EXAMPLE_STATIC)
+  # The package's imported target records the full path to the shared
+  # library, so it is not affected by CMAKE_FIND_LIBRARY_SUFFIXES. The
+  # find_library() command is, which makes it possible to locate the static
+  # library installed next to the shared one and to wrap it in a target.
+  find_library(SECP256K1_STATIC_LIBRARY
+    NAMES secp256k1
+    HINTS "${libsecp256k1_DIR}/../.."
+    REQUIRED
+  )
+  get_target_property(secp256k1_include_directories libsecp256k1::secp256k1 INTERFACE_INCLUDE_DIRECTORIES)
+  add_library(secp256k1_static STATIC IMPORTED)
+  set_target_properties(secp256k1_static PROPERTIES
+    IMPORTED_LOCATION "${SECP256K1_STATIC_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${secp256k1_include_directories}"
+  )
+  print_target_properties(secp256k1_static)
+  set(secp256k1_target secp256k1_static)
+else()
+  set(secp256k1_target libsecp256k1::secp256k1)
+endif()
+
 add_executable(example src/ecdsa.c)
-target_link_libraries(example PRIVATE libsecp256k1::secp256k1)
+target_link_libraries(example PRIVATE ${secp256k1_target})

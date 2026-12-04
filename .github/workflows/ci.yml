@@ -102,6 +102,17 @@ jobs:
       - name: Run the example
         run: ./build/example
 
+      - name: Discover the static library with CMake
+        run: cmake -S secp256k1-example -B build-static -DSECP256K1_EXAMPLE_STATIC=ON
+
+      - name: Build the example against the static library
+        run: |
+          cmake --build build-static --verbose
+          otool -L build-static/example
+
+      - name: Run the example linked against the static library
+        run: ./build-static/example
+
   debian-secp256k1:
     runs-on: ubuntu-latest
     container: debian:sid
