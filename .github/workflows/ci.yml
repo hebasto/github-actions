@@ -1,31 +1,81 @@
 name: CI
 on:
-  pull_request:
   push:
     branches:
       - '**'
     tags-ignore:
       - '**'
 
-env:
-  # Ensure the latest merged pull request state is used, even on re-runs.
-  YAML_KEY_01: &CHECKOUT_REF_TMPL ${{ github.event_name == 'pull_request' && github.ref || '' }}
-
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  disk-space:
+    name: 'Disk space, ${{ matrix.image }}'
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - windows-2025-vs2026
+          - windows-2025
+          - windows-11-vs2026-arm
+    runs-on: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: pwsh
     steps:
-      - name: Print SHA and REF
+      - name: Runner image
         run: |
-          echo "github.event_name: ${{ github.event_name }}"
-          echo "github.sha:        ${{ github.sha }}"
-          echo "github.ref:        ${{ github.ref }}"
-          echo "github.ref_name:   ${{ github.ref_name }}"
-          echo "---"
-          echo "GITHUB_SHA: $GITHUB_SHA"
-          echo "GITHUB_REF: $GITHUB_REF"
+          "ImageOS:      $env:ImageOS"
+          "ImageVersion: $env:ImageVersion"
+          "GITHUB_WORKSPACE:        $env:GITHUB_WORKSPACE"
+          "RUNNER_TEMP:             $env:RUNNER_TEMP"
+          "TEMP:                    $env:TEMP"
+          "VCPKG_INSTALLATION_ROOT: $env:VCPKG_INSTALLATION_ROOT"
+          "Logical cores: $([Environment]::ProcessorCount)"
 
-      - uses: actions/checkout@v5
-        with:
-          ref: *CHECKOUT_REF_TMPL
+      - name: Disks and volumes
+        run: |
+          Get-Disk | Format-Table Number, FriendlyName, @{n='Size, GB'; e={[math]::Round($_.Size / 1GB, 1)}}, PartitionStyle
+          Get-Partition | Format-Table DiskNumber, PartitionNumber, DriveLetter, Type, @{n='Size, GB'; e={[math]::Round($_.Size / 1GB, 1)}}
+          Get-Volume | Format-Table DriveLetter, FileSystemLabel, FileSystem, DriveType, @{n='Size, GB'; e={[math]::Round($_.Size / 1GB, 1)}}, @{n='Free, GB'; e={[math]::Round($_.SizeRemaining / 1GB, 1)}}
 
+      - name: Page file
+        run: |
+          Get-CimInstance Win32_PageFileUsage | Format-Table Name, AllocatedBaseSize, CurrentUsage, PeakUsage
+          Get-ChildItem -Path C:\, D:\ -Force -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Length -gt 100MB } |
+            Format-Table FullName, @{n='Size, GB'; e={[math]::Round($_.Length / 1GB, 1)}}
+
+      # Logical file sizes: hard-linked files (e.g. in C:\Windows\WinSxS) are
+      # counted once per link, so a sum can exceed the space actually used.
+      - name: Directory sizes
+        run: |
+          $opt = [System.IO.EnumerationOptions]::new()
+          $opt.RecurseSubdirectories = $true
+          $opt.IgnoreInaccessible = $true
+          $opt.AttributesToSkip = [System.IO.FileAttributes]::ReparsePoint
+          function Get-Sizes($parent, $top) {
+            "--- $parent"
+            Get-ChildItem -LiteralPath $parent -Directory -Force -ErrorAction SilentlyContinue |
+              Where-Object { -not ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) } |
+              ForEach-Object {
+                $sum = [long]0
+                try {
+                  foreach ($f in $_.EnumerateFiles('*', $opt)) { $sum += $f.Length }
+                } catch {}
+                [pscustomobject]@{ 'Size, GB' = [math]::Round($sum / 1GB, 2); Path = $_.FullName }
+              } |
+              Sort-Object 'Size, GB' -Descending | Select-Object -First $top | Format-Table -AutoSize
+          }
+          Get-Sizes 'C:\' 40
+          Get-Sizes 'C:\Program Files' 25
+          Get-Sizes 'C:\Program Files (x86)' 25
+          Get-Sizes 'C:\ProgramData' 25
+          Get-Sizes 'C:\Users' 10
+          Get-Sizes 'C:\hostedtoolcache\windows' 25
+          Get-Sizes 'C:\vcpkg' 15
+          if (Test-Path 'D:\') { Get-Sizes 'D:\' 20 }
+          exit 0
+
+      - name: vcpkg
+        run: |
+          vcpkg version
+          git -C $env:VCPKG_INSTALLATION_ROOT log -1 --format='%H %cs'
