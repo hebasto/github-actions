@@ -1,31 +1,45 @@
 name: CI
-on:
-  pull_request:
-  push:
-    branches:
-      - '**'
-    tags-ignore:
-      - '**'
-
-env:
-  # Ensure the latest merged pull request state is used, even on re-runs.
-  YAML_KEY_01: &CHECKOUT_REF_TMPL ${{ github.event_name == 'pull_request' && github.ref || '' }}
+on: push
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  macos:
+    name: '${{ matrix.runner }}, ${{ matrix.method }}'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, macos-26, macos-26-intel]
+        method: [wheel, source]
+
     steps:
-      - name: Print SHA and REF
-        run: |
-          echo "github.event_name: ${{ github.event_name }}"
-          echo "github.sha:        ${{ github.sha }}"
-          echo "github.ref:        ${{ github.ref }}"
-          echo "github.ref_name:   ${{ github.ref_name }}"
-          echo "---"
-          echo "GITHUB_SHA: $GITHUB_SHA"
-          echo "GITHUB_REF: $GITHUB_REF"
-
-      - uses: actions/checkout@v5
+      # The `t` suffix selects the free-threaded build.
+      - name: Install CPython 3.14 free-threading
+        uses: actions/setup-python@v7
         with:
-          ref: *CHECKOUT_REF_TMPL
+          python-version: '3.14t'
 
+      - name: Environment
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          command -v python3 pip3
+          python3 -VV
+          python3 -c "import sys, sysconfig; print('Py_GIL_DISABLED:', sysconfig.get_config_var('Py_GIL_DISABLED')); print('GIL enabled:', sys._is_gil_enabled())"
+          pip3 --version
+
+      # Build against Homebrew's Cap'n Proto rather than the bundled one.
+      - name: Install Cap'n Proto
+        if: matrix.method == 'source'
+        run: |
+          brew install pkgconf capnp
+          capnp --version
+
+      - name: Install pycapnp
+        run: |
+          pip3 install --verbose ${{ matrix.method == 'source' && '--no-binary pycapnp' || '--only-binary pycapnp' }} pycapnp
+
+      - name: Check pycapnp
+        run: |
+          python3 -c "import sys, capnp; print(f'pycapnp {capnp.__version__} / libcapnp {capnp.version.LIBCAPNP_VERSION_MAJOR}.{capnp.version.LIBCAPNP_VERSION_MINOR}.{capnp.version.LIBCAPNP_VERSION_MICRO}'); print('GIL enabled after import:', sys._is_gil_enabled())"
+          otool -L "$(python3 -c 'import capnp.lib.capnp as m; print(m.__file__)')"
