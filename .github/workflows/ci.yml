@@ -1,31 +1,114 @@
 name: CI
-on:
-  pull_request:
-  push:
-    branches:
-      - '**'
-    tags-ignore:
-      - '**'
-
-env:
-  # Ensure the latest merged pull request state is used, even on re-runs.
-  YAML_KEY_01: &CHECKOUT_REF_TMPL ${{ github.event_name == 'pull_request' && github.ref || '' }}
+on: push
 
 jobs:
-  build:
+  libuv:
+    name: 'libuv ${{ matrix.libuv.name }}, ${{ matrix.os.name }}'
     runs-on: ubuntu-latest
+    # The libuv test runner has its own per-test timeout, so a hang here
+    # means the build or the runner itself is stuck.
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: ${{ matrix.os.shell }} {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - name: 'OmniOS r151058'
+            shell: omnios
+            release: 'r151058'
+          - name: 'OmniOS r151060'
+            shell: omnios
+            release: 'r151060'
+          - name: 'OpenIndiana 2026.10'
+            shell: openindiana
+            release: '202610-build'
+        libuv:
+          # The release that OmniOS ships as `ooce/library/libuv`.
+          - name: 'v1.53.0'
+            ref: '840404ce8ba7cc0204be52389a6cfff9f2c90fb6'
+          # The head of the upstream `v1.x` branch on 2026-12-21.
+          - name: 'v1.x'
+            ref: 'a60e2b5593721950ea6ecd54f7da92e72365d653'
+          # The same commit with the library changes of ae3860b7 and f3d4bbc0
+          # reverted. The tests those commits added are kept.
+          - name: 'v1.x (spawn fix reverted)'
+            ref: 'a60e2b5593721950ea6ecd54f7da92e72365d653'
+            revert-spawn-fix: true
+
     steps:
-      - name: Print SHA and REF
-        run: |
-          echo "github.event_name: ${{ github.event_name }}"
-          echo "github.sha:        ${{ github.sha }}"
-          echo "github.ref:        ${{ github.ref }}"
-          echo "github.ref_name:   ${{ github.ref_name }}"
-          echo "---"
-          echo "GITHUB_SHA: $GITHUB_SHA"
-          echo "GITHUB_REF: $GITHUB_REF"
-
-      - uses: actions/checkout@v5
+      - name: Start OmniOS ${{ matrix.os.release }} VM
+        if: matrix.os.shell == 'omnios'
+        uses: vmactions/omnios-vm@v1
         with:
-          ref: *CHECKOUT_REF_TMPL
+          release: ${{ matrix.os.release }}
+          prepare: |
+            set -e
+            pkg install \
+              developer/gcc15 \
+              developer/build/autoconf \
+              developer/build/automake \
+              developer/build/libtool \
+              developer/build/gnu-make \
+              archiver/gnu-tar
+          sync: no
+          disable-cache: true
 
+      - name: Start OpenIndiana ${{ matrix.os.release }} VM
+        if: matrix.os.shell == 'openindiana'
+        uses: vmactions/openindiana-vm@v1
+        with:
+          # This release has `metapackages/build-essential` preinstalled.
+          release: ${{ matrix.os.release }}
+          sync: no
+          disable-cache: true
+
+      - name: Environment
+        run: |
+          set -e
+          uname -a
+          cat /etc/release
+          gcc --version
+          autoconf --version | head -1
+          automake --version | head -1
+
+      # Like upstream's Solaris CI job, build and test as a non-root user.
+      # A login shell would reset PATH and lose gtar, gmake and gcc.
+      - name: Fetch libuv ${{ matrix.libuv.name }}
+        run: |
+          set -e
+          mkdir -p /export/home
+          useradd -m -d /export/home/libuvci -s /usr/bin/bash libuvci
+          curl --location --fail --retry 5 --retry-delay 30 --retry-all-errors --output /tmp/libuv.tar.gz https://github.com/libuv/libuv/archive/${{ matrix.libuv.ref }}.tar.gz
+          mkdir /export/home/libuvci/libuv
+          gtar -xf /tmp/libuv.tar.gz -C /export/home/libuvci/libuv --strip-components=1
+          # test/test-tty.c calls openpty(), which illumos libc does not provide.
+          # Compile the affected test out, as the OmniOS package does.
+          curl --location --fail --retry 5 --retry-delay 30 --retry-all-errors --output /tmp/openpty.patch https://raw.githubusercontent.com/omniosorg/omnios-extra/1ed9efcbd7dd6c1088b62660404200deb11f3b7c/build/libuv/patches/openpty.patch
+          cd /export/home/libuvci/libuv
+          $(command -v gpatch || command -v patch) -p1 < /tmp/openpty.patch
+          grep -n -B3 -A3 '__illumos__' test/test-tty.c
+          if [ "${{ matrix.libuv.revert-spawn-fix }}" = "true" ]; then
+            curl --location --fail --retry 5 --retry-delay 30 --retry-all-errors --output /tmp/revert.patch https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/libuv-revert-spawn-fix.patch
+            $(command -v gpatch || command -v patch) -p1 < /tmp/revert.patch
+          fi
+          # Keep the group consistent as well: fs_copyfile compares group IDs.
+          chown -R "libuvci:$(id -gn libuvci)" /export/home/libuvci/libuv
+
+      - name: Build
+        run: |
+          set -e
+          cd /
+          su libuvci -c "export PATH='$PATH' && cd /export/home/libuvci/libuv && ./autogen.sh && mkdir build && cd build && ../configure && gmake -j $(getconf NPROCESSORS_ONLN)"
+
+      - name: Test
+        run: |
+          set -e
+          cd /
+          su libuvci -c "export PATH='$PATH' HOME=/export/home/libuvci LANG=C LC_ALL=C && cd /export/home/libuvci/libuv/build && gmake check"
+
+      - name: Test log
+        if: always()
+        run: |
+          cat /export/home/libuvci/libuv/build/test-suite.log || true
