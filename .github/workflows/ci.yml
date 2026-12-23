@@ -43,7 +43,7 @@ jobs:
           done
           sudo rm -rf $prefix/sessionmanagerplugin
           # Homebrew itself, the packages, and the directories only they populate.
-          sudo rm -rf $prefix/{Homebrew,Cellar,Caskroom,Frameworks,etc,include,lib,var} \
+          sudo rm -rf $prefix/{Homebrew,Cellar,Caskroom,Frameworks,etc,include,lib,var,share/pear} \
             ~/Library/Caches/Homebrew ~/Library/Logs/Homebrew
           # The remaining directories are shared with other software. What
           # belonged to Homebrew there is now a dangling symlink. Repeat, as
@@ -72,7 +72,7 @@ jobs:
         run: |
           fail=0
           if command -v brew; then fail=1; fi
-          for d in Homebrew Cellar Caskroom etc include lib var; do
+          for d in Homebrew Cellar Caskroom etc include lib var share/pear; do
             if [ -e /usr/local/$d ]; then echo "/usr/local/$d exists"; fail=1; fi
           done
           case ":$PATH:" in */Cellar/*|*/usr/local/opt/*) echo "PATH=$PATH"; fail=1;; esac
