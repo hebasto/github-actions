@@ -96,3 +96,48 @@ jobs:
           make
           ./hello
           otool -L hello
+
+  # Steps that also suit a real Intel MacBook: no actions, no Homebrew, and
+  # nothing from the image except for what macOS and Xcode provide.
+  python-on-macbook:
+    name: 'Python via ${{ matrix.method }}, ${{ matrix.runner }}'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26-intel]
+        method: [uv, python.org]
+    env:
+      PY: ${{ matrix.method == 'uv' && '.local/bin/python3.14' || '../../usr/local/bin/python3.14' }}
+
+    steps:
+      - name: Use the default PATH of macOS
+        run: echo "PATH=/usr/bin:/bin:/usr/sbin:/sbin" >> "$GITHUB_ENV"
+
+      - name: Install with uv
+        if: matrix.method == 'uv'
+        run: |
+          python3 --version
+          python3 -m venv ~/.uv-venv
+          ~/.uv-venv/bin/pip install uv
+          ~/.uv-venv/bin/uv python install 3.14
+
+      - name: Install from python.org
+        if: matrix.method == 'python.org'
+        run: |
+          # The image has this version already. Remove it to test the package.
+          sudo rm -rf /Library/Frameworks/Python.framework/Versions/3.14 /usr/local/bin/python3.14
+          curl -fLO https://www.python.org/ftp/python/3.14.11/python-3.14.11-macos11.pkg
+          pkgutil --check-signature python-3.14.11-macos11.pkg
+          sudo installer -pkg python-3.14.11-macos11.pkg -target /
+
+      - name: Check
+        run: |
+          py=~/"$PY"
+          "$py" -c 'import sys, platform, ssl, sqlite3, lzma, ctypes; print(sys.version, platform.machine(), ssl.OPENSSL_VERSION); print(sys.base_prefix)'
+          "$py" -m venv venv
+          venv/bin/pip install pyzmq
+          venv/bin/python -c 'import zmq; print(zmq.zmq_version())'
+          otool -L "$(realpath "$py")"
+          if otool -L "$(realpath "$py")" | grep -E '/usr/local/(opt|Cellar|lib)/'; then exit 1; fi
