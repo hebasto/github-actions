@@ -2,61 +2,97 @@ name: CI
 on: push
 
 jobs:
-  survey:
-    name: 'Survey ${{ matrix.runner }}'
+  strip-homebrew:
+    name: 'Strip Homebrew, ${{ matrix.runner }}'
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         runner: [macos-15-intel, macos-26-intel]
 
     steps:
-      - name: Environment
-        run: |
-          sw_vers
-          uname -m
-          xcodebuild -version
-          echo "PATH=$PATH" | tr ':' '\n'
-          cat /etc/paths /etc/paths.d/* || true
-          env | cut -d = -f 1 | sort | tr '\n' ' '
-          env | grep -iE 'brew|/usr/local' || true
-
-      - name: Origin of GNU Make and Python
-        run: |
-          for t in make gmake gnumake python python3 python3.{9,10,11,12,13,14,15} pip pip3 cmake ctest ninja pkg-config pkgconf git curl ccache; do
+      - name: Origin of GNU Make and Python (before)
+        run: &ORIGIN |
+          for t in make gnumake gmake python3 pip3 git curl cmake ctest ninja pkg-config; do
             echo "== $t"
-            for p in $(which -a $t); do
-              r=$(realpath "$p")
-              printf '%s -> %s | %s\n' "$p" "$r" "$("$p" --version 2>&1 | head -1)"
-              pkgutil --file-info "$r" | grep pkgid || true
+            which -a $t | sort -u | while read -r p; do
+              printf '%s -> %s | %s\n' "$p" "$(realpath "$p")" "$("$p" --version 2>&1 | head -1)"
             done
           done
 
-      - name: Homebrew
+      - name: Inventory of the mixed directories
         run: |
-          brew --version
-          brew --prefix
-          brew --repository
-          brew --cache
-          echo "== formulae"; brew list --formula --versions
-          echo "== casks"; brew list --cask --versions
-          echo "== taps"; brew tap
-          echo "== services"; brew services list || true
-
-      - name: Contents of /usr/local
-        run: |
-          ls -la /usr/local /usr/local/*/ | head -1500
-
-      - name: Entries of /usr/local/bin that are not from Homebrew
-        run: |
-          for p in /usr/local/bin/* /usr/local/sbin/*; do
-            r=$(realpath "$p" 2>/dev/null || readlink "$p")
-            case "$r" in */Cellar/*|*/Caskroom/*|*/Homebrew/*) ;; *) echo "$p -> $r";; esac
+          for d in opt share var sbin; do
+            echo "== /usr/local/$d"
+            find /usr/local/$d -mindepth 1 -maxdepth 1 ! \( -type l -lname '*Cellar/*' \) -exec ls -ld {} +
           done
+          echo "== Caskroom"
+          find /usr/local/Caskroom -maxdepth 3 ! -path '*/.metadata/*' -exec ls -ld {} +
+          ls -la ~/.cargo/bin || true
 
-      - name: References from outside the prefix
+      # Homebrew no longer supports x86_64 macOS. Its own uninstaller is not
+      # used, as it is fetched from the network, and it leaves behind casks and
+      # the files that formulae created outside of the Cellar.
+      - name: Strip Homebrew
         run: |
-          sudo find /Applications /Library/LaunchDaemons /Library/LaunchAgents /Library/Frameworks /opt "$HOME" -maxdepth 6 -type l 2>/dev/null -lname '/usr/local/*' | head -100 || true
-          grep -nE 'brew|/usr/local' ~/.bashrc ~/.bash_profile ~/.zshrc ~/.zprofile ~/.profile /etc/profile /etc/zprofile /etc/bashrc /etc/zshrc 2>/dev/null || true
-          ls -la /opt /Library/Frameworks "$HOME/hostedtoolcache/Python" 2>/dev/null || true
-          pkgutil --pkgs | grep -v '^com.apple' || true
+          prefix=/usr/local
+          # Casks: the bundles in /Applications are symlinked from the Caskroom.
+          find $prefix/Caskroom -maxdepth 3 -type l -name '*.app' | while read -r l; do
+            sudo rm -rf "$(readlink "$l")"
+          done
+          sudo rm -rf $prefix/sessionmanagerplugin
+          # Homebrew itself, the packages, and the directories only they populate.
+          sudo rm -rf $prefix/{Homebrew,Cellar,Caskroom,Frameworks,etc,include,lib,var} \
+            ~/Library/Caches/Homebrew ~/Library/Logs/Homebrew
+          # The remaining directories are shared with other software. What
+          # belonged to Homebrew there is now a dangling symlink. Repeat, as
+          # symlinks may be chained.
+          while [ -n "$(sudo find $prefix -type l ! -exec test -e {} \; -print -delete)" ]; do :; done
+          sudo find $prefix -mindepth 1 -type d -empty -delete
+          # Drop the `PATH` entries that no longer exist.
+          new_path=
+          IFS=:
+          for d in $PATH; do
+            if [ -d "$d" ]; then new_path="${new_path:+$new_path:}$d"; fi
+          done
+          echo "PATH=$new_path" >> "$GITHUB_ENV"
+
+      - name: What is left in /usr/local
+        run: |
+          echo "PATH=$PATH"
+          ls -la /usr/local /usr/local/bin
+          find /usr/local/opt /usr/local/share /usr/local/sbin -maxdepth 2 -exec ls -ld {} + 2>/dev/null | head -300 || true
+          du -sh /usr/local/* || true
+
+      - name: Origin of GNU Make and Python (after)
+        run: *ORIGIN
+
+      - name: Check that nothing refers to Homebrew
+        run: |
+          fail=0
+          if command -v brew; then fail=1; fi
+          for d in Homebrew Cellar Caskroom etc include lib var; do
+            if [ -e /usr/local/$d ]; then echo "/usr/local/$d exists"; fail=1; fi
+          done
+          case ":$PATH:" in */Cellar/*|*/usr/local/opt/*) echo "PATH=$PATH"; fail=1;; esac
+          # Load commands of the surviving binaries.
+          sudo find /usr/local /Library/Frameworks/Python.framework /Library/Frameworks/PythonT.framework \
+            -type f \( -perm +111 -o -name '*.so' -o -name '*.dylib' \) -print0 \
+            | xargs -0 -P 4 -n 200 otool -L 2>/dev/null \
+            | grep -E '^[[:space:]]+(/usr/local/(opt|lib|Cellar)|/opt/homebrew)/' | sort | uniq -c > links.txt || true
+          if [ -s links.txt ]; then cat links.txt; fail=1; fi
+          exit $fail
+
+      - name: Check that Make, Python and the compiler work
+        run: |
+          make --version
+          python3 -c 'import sys, ssl, sqlite3, lzma, bz2, zlib, ctypes, hashlib, readline, curses, venv; print(sys.version, sys.executable, ssl.OPENSSL_VERSION)'
+          python3 -m venv venv
+          venv/bin/pip install --quiet pyzmq
+          venv/bin/python -c 'import zmq; print(zmq.zmq_version())'
+          printf '#include <iostream>\nint main() { std::cout << "Hello\\n"; }\n' > hello.cpp
+          printf 'hello: hello.cpp\n\tc++ -std=c++20 -v -o $@ $<\n' > Makefile
+          make
+          ./hello
+          otool -L hello
