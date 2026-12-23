@@ -1,31 +1,62 @@
 name: CI
-on:
-  pull_request:
-  push:
-    branches:
-      - '**'
-    tags-ignore:
-      - '**'
-
-env:
-  # Ensure the latest merged pull request state is used, even on re-runs.
-  YAML_KEY_01: &CHECKOUT_REF_TMPL ${{ github.event_name == 'pull_request' && github.ref || '' }}
+on: push
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  survey:
+    name: 'Survey ${{ matrix.runner }}'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26-intel]
+
     steps:
-      - name: Print SHA and REF
+      - name: Environment
         run: |
-          echo "github.event_name: ${{ github.event_name }}"
-          echo "github.sha:        ${{ github.sha }}"
-          echo "github.ref:        ${{ github.ref }}"
-          echo "github.ref_name:   ${{ github.ref_name }}"
-          echo "---"
-          echo "GITHUB_SHA: $GITHUB_SHA"
-          echo "GITHUB_REF: $GITHUB_REF"
+          sw_vers
+          uname -m
+          xcodebuild -version
+          echo "PATH=$PATH" | tr ':' '\n'
+          cat /etc/paths /etc/paths.d/* || true
+          env | cut -d = -f 1 | sort | tr '\n' ' '
+          env | grep -iE 'brew|/usr/local' || true
 
-      - uses: actions/checkout@v5
-        with:
-          ref: *CHECKOUT_REF_TMPL
+      - name: Origin of GNU Make and Python
+        run: |
+          for t in make gmake gnumake python python3 python3.{9,10,11,12,13,14,15} pip pip3 cmake ctest ninja pkg-config pkgconf git curl ccache; do
+            echo "== $t"
+            for p in $(which -a $t); do
+              r=$(realpath "$p")
+              printf '%s -> %s | %s\n' "$p" "$r" "$("$p" --version 2>&1 | head -1)"
+              pkgutil --file-info "$r" | grep pkgid || true
+            done
+          done
 
+      - name: Homebrew
+        run: |
+          brew --version
+          brew --prefix
+          brew --repository
+          brew --cache
+          echo "== formulae"; brew list --formula --versions
+          echo "== casks"; brew list --cask --versions
+          echo "== taps"; brew tap
+          echo "== services"; brew services list || true
+
+      - name: Contents of /usr/local
+        run: |
+          ls -la /usr/local /usr/local/*/ | head -1500
+
+      - name: Entries of /usr/local/bin that are not from Homebrew
+        run: |
+          for p in /usr/local/bin/* /usr/local/sbin/*; do
+            r=$(realpath "$p" 2>/dev/null || readlink "$p")
+            case "$r" in */Cellar/*|*/Caskroom/*|*/Homebrew/*) ;; *) echo "$p -> $r";; esac
+          done
+
+      - name: References from outside the prefix
+        run: |
+          sudo find /Applications /Library/LaunchDaemons /Library/LaunchAgents /Library/Frameworks /opt "$HOME" -maxdepth 6 -type l 2>/dev/null -lname '/usr/local/*' | head -100 || true
+          grep -nE 'brew|/usr/local' ~/.bashrc ~/.bash_profile ~/.zshrc ~/.zprofile ~/.profile /etc/profile /etc/zprofile /etc/bashrc /etc/zshrc 2>/dev/null || true
+          ls -la /opt /Library/Frameworks "$HOME/hostedtoolcache/Python" 2>/dev/null || true
+          pkgutil --pkgs | grep -v '^com.apple' || true
