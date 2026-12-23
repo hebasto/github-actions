@@ -37,19 +37,23 @@ jobs:
       - name: Strip Homebrew
         run: |
           prefix=/usr/local
+          TIMEFORMAT='%Rs'
           # Casks: the bundles in /Applications are symlinked from the Caskroom.
           find $prefix/Caskroom -maxdepth 3 -type l -name '*.app' | while read -r l; do
             sudo rm -rf "$(readlink "$l")"
           done
           sudo rm -rf $prefix/sessionmanagerplugin
           # Homebrew itself, the packages, and the directories only they populate.
-          sudo rm -rf $prefix/{Homebrew,Cellar,Caskroom,Frameworks,etc,include,lib,var,share/pear} \
+          echo "Remove files"
+          time sudo rm -rf $prefix/{Homebrew,Cellar,Caskroom,Frameworks,etc,include,lib,var,share/pear} \
             ~/Library/Caches/Homebrew ~/Library/Logs/Homebrew
           # The remaining directories are shared with other software. What
-          # belonged to Homebrew there is now a dangling symlink. Repeat, as
-          # symlinks may be chained.
-          while [ -n "$(sudo find $prefix -type l ! -exec test -e {} \; -print -delete)" ]; do :; done
-          sudo find $prefix -mindepth 1 -type d -empty -delete
+          # belonged to Homebrew there is now a dangling symlink, which
+          # is the only kind that `-type l` matches when symlinks are followed.
+          echo "Remove dangling symlinks"
+          time sudo find -L $prefix -type l -print0 | sudo xargs -0 rm -f
+          echo "Remove empty directories"
+          time sudo find $prefix -mindepth 1 -type d -empty -delete
           # Drop the `PATH` entries that no longer exist.
           new_path=
           IFS=:
@@ -75,6 +79,7 @@ jobs:
           for d in Homebrew Cellar Caskroom etc include lib var share/pear; do
             if [ -e /usr/local/$d ]; then echo "/usr/local/$d exists"; fail=1; fi
           done
+          if [ -n "$(sudo find -L /usr/local -type l -print)" ]; then echo "Dangling symlinks"; fail=1; fi
           case ":$PATH:" in */Cellar/*|*/usr/local/opt/*) echo "PATH=$PATH"; fail=1;; esac
           # Load commands of the surviving binaries.
           sudo find /usr/local /Library/Frameworks/Python.framework /Library/Frameworks/PythonT.framework \
